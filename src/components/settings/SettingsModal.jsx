@@ -8,7 +8,7 @@ const TABS = [
   { id: 'data', label: 'Data & backup' },
 ];
 
-export default function SettingsModal({ isOpen, onClose }) {
+export default function SettingsModal({ isOpen, onClose, onImportBoard }) {
   const [tab, setTab] = useState('appearance');
 
   return (
@@ -32,7 +32,7 @@ export default function SettingsModal({ isOpen, onClose }) {
         ))}
       </div>
       <div role="tabpanel" id={`settings-panel-${tab}`} aria-labelledby={`settings-tab-${tab}`}>
-        {tab === 'appearance' ? <AppearanceSettings /> : <DataSettings />}
+        {tab === 'appearance' ? <AppearanceSettings /> : <DataSettings onImportBoard={onImportBoard} />}
       </div>
     </Modal>
   );

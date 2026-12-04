@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { BookOpen, CalendarDays, CheckSquare, ChevronRight, FileText, Flag, Lightbulb } from 'lucide-react';
+import { BookOpen, CalendarDays, CheckSquare, ChevronRight, FileText, FileUp, Flag, Lightbulb } from 'lucide-react';
 import Modal from '../common/Modal';
 import EventModal from '../calendar/EventModal';
 import AddPaperModal from '../reading-list/AddPaperModal';
@@ -37,7 +37,7 @@ function AddRow({ icon, label, onClick }) {
   );
 }
 
-function QuickAddFlow({ onClose, sections, onCreateNote, onCreateBoard }) {
+function QuickAddFlow({ onClose, sections, onCreateNote, onCreateBoard, onImportBoard }) {
   const ideaId = useId();
   const [step, setStep] = useState('sheet'); // sheet | idea | saved | event | deadline | task | paper
   const [idea, setIdea] = useState('');
@@ -109,6 +109,7 @@ function QuickAddFlow({ onClose, sections, onCreateNote, onCreateBoard }) {
           <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 divide-y divide-neutral-100 dark:divide-neutral-800 overflow-hidden">
             <AddRow icon={Flag} label="Deadline" onClick={() => setStep('deadline')} />
             <AddRow icon={BookOpen} label="Paper to read" onClick={() => setStep('paper')} />
+            {onImportBoard && <AddRow icon={FileUp} label="Board from a file" onClick={() => { onClose(); onImportBoard(); }} />}
           </div>
         </div>
       )}
@@ -118,7 +119,7 @@ function QuickAddFlow({ onClose, sections, onCreateNote, onCreateBoard }) {
 
 // The phone's + button: things to add, each opening the existing form. Mounted
 // only while in use, so its data hooks don't listen in the background.
-export default function QuickAdd({ open, onClose, sections, onCreateNote, onCreateBoard }) {
+export default function QuickAdd({ open, onClose, sections, onCreateNote, onCreateBoard, onImportBoard }) {
   if (!open) return null;
-  return <QuickAddFlow onClose={onClose} sections={sections} onCreateNote={onCreateNote} onCreateBoard={onCreateBoard} />;
+  return <QuickAddFlow onClose={onClose} sections={sections} onCreateNote={onCreateNote} onCreateBoard={onCreateBoard} onImportBoard={onImportBoard} />;
 }

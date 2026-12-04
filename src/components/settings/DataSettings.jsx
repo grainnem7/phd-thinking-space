@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { formatDistanceToNow, format } from 'date-fns';
-import { Download, FileArchive, Info, RotateCcw } from 'lucide-react';
+import { Download, FileArchive, FileUp, Info, RotateCcw } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useFirestore } from '../../hooks/useFirestore';
 import { useConfirm } from '../common/ConfirmDialog';
@@ -49,8 +49,9 @@ function ActionCard({ icon, title, description, buttonLabel, busyLabel, busy, di
   );
 }
 
-// Export-only backup of all data (no import/restore).
-export default function DataSettings() {
+// Backups and exports of all data, and importing a board from a board file.
+// (A full backup can't be restored yet.)
+export default function DataSettings({ onImportBoard }) {
   const { user, isDemo } = useAuth();
   const { sections, resetToDefaults } = useFirestore();
   const confirm = useConfirm();
@@ -138,6 +139,18 @@ export default function DataSettings() {
             onClick={handleMarkdown}
           />
         </div>
+      </section>
+
+      <section aria-labelledby="boards-heading">
+        <h3 id="boards-heading" className="text-xs text-neutral-400 dark:text-neutral-500 uppercase tracking-widest font-medium mb-3">Boards</h3>
+        <ActionCard
+          icon={FileUp}
+          title="Import board from a file"
+          description="Make a board from a board file (.json), or bring a board you imported before up to date. You see what will change before anything is saved."
+          buttonLabel="Choose file…"
+          disabled={!onImportBoard}
+          onClick={onImportBoard}
+        />
       </section>
 
       <section aria-labelledby="reset-heading">

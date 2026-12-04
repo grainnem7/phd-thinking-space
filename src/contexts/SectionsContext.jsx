@@ -362,7 +362,8 @@ export function SectionsProvider({ children }) {
     const section = sectionsRef.current.find((s) => s.id === sectionId);
     if (!section) return;
 
-    const { id, createdAt, updatedAt, ...sectionData } = withoutTrashFields(section);
+    // A copy never carries the board file's key: only one board updates from a file
+    const { id, createdAt, updatedAt, importKey, ...sectionData } = withoutTrashFields(section);
     return addSection({
       ...sectionData,
       name: `${section.name} (copy)`,

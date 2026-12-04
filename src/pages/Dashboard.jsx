@@ -12,6 +12,8 @@ import TemplatePickerModal from '../components/templates/TemplatePickerModal';
 import WritingStatsRecorder from '../components/writing/WritingStatsRecorder';
 import GoogleCalendarSync from '../components/calendar/GoogleCalendarSync';
 import { readStartPage } from '../components/calendar/glance/glanceSettings';
+import BoardImportDialog from '../components/board/BoardImportDialog';
+import { pickBoardFile } from '../components/board/pickBoardFile';
 
 // Heavier views load on first use to keep the initial download small
 const NoteEditor = lazy(() => import('../components/notes/NoteEditor'));
@@ -42,7 +44,7 @@ function ViewSpinner() {
     </div>
   );
 }
-import { Menu, Search, Plus, FileText, Kanban, Folder, MoreVertical, Pencil, Trash2, Copy, Moon, Sun, Maximize2, BookOpen, Keyboard, CalendarDays, ClipboardList, Tag, Settings, FolderInput, LayoutTemplate } from 'lucide-react';
+import { Menu, Search, Plus, FileText, FileUp, Kanban, Folder, MoreVertical, Pencil, Trash2, Copy, Moon, Sun, Maximize2, BookOpen, Keyboard, CalendarDays, ClipboardList, Tag, Settings, FolderInput, LayoutTemplate } from 'lucide-react';
 import Button from '../components/common/Button';
 import Modal from '../components/common/Modal';
 import CommandPalette from '../components/common/CommandPalette';
@@ -77,6 +79,8 @@ export default function Dashboard() {
   const [newName, setNewName] = useState('');
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  // A chosen board file awaiting its preview: { name, text?, error?, targetBoardId? }
+  const [boardImport, setBoardImport] = useState(null);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -204,6 +208,13 @@ export default function Dashboard() {
       handleSelect({ id: newId, ...newItem });
     }
     setIsCreating(false);
+  };
+
+  // Opens the file picker (must run straight from a click or key press), then
+  // the preview. targetBoardId: the open board, for "Update from a file".
+  const startBoardImport = async (targetBoardId = null) => {
+    const picked = await pickBoardFile();
+    if (picked) setBoardImport({ ...picked, targetBoardId });
   };
 
   // Item action handlers
@@ -356,6 +367,7 @@ export default function Dashboard() {
           board={selectedItem}
           initialTaskId={navParams.taskId}
           onRename={(b) => openRename(b)}
+          onUpdateFromFile={(b) => startBoardImport(b.id)}
           onDelete={async (id) => {
             setSelectedItem(selectedItem.parentId ? { id: selectedItem.parentId } : null);
             await deleteSection(id);
@@ -624,6 +636,7 @@ export default function Dashboard() {
         sections={sections}
         onCreateNote={() => handleCreateItem('note')}
         onCreateBoard={() => handleCreateItem('board')}
+        onImportBoard={() => startBoardImport()}
       />
 
       {/* Command Palette */}
@@ -634,6 +647,7 @@ export default function Dashboard() {
         actions={[
           { id: 'add-note', label: 'New note', icon: FileText, keywords: 'create add', run: () => handleCreateItem('note') },
           { id: 'add-board', label: 'New board', icon: Kanban, keywords: 'create add tasks kanban', run: () => handleCreateItem('board') },
+          { id: 'import-board', label: 'Import board from a file', icon: FileUp, keywords: 'json upload kanban update load', run: () => startBoardImport() },
           { id: 'add-folder', label: 'New folder', icon: Folder, keywords: 'create add', run: () => handleCreateItem('folder') },
           { id: 'add-from-template', label: 'New note from template', icon: LayoutTemplate, keywords: 'create add template supervision meeting summary', run: () => setTemplateParentId(null) },
           { id: 'calendar', label: 'Open Calendar', icon: CalendarDays, keywords: 'schedule events agenda todo day week month google', run: () => handleSelect(viewItem('calendar')) },
@@ -714,7 +728,17 @@ export default function Dashboard() {
           On Mac, Ctrl works the same way (or use ⌘).
         </p>
       </Modal>
-      <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} onImportBoard={() => startBoardImport()} />
+      {/* After Settings, so the preview opens on top of it */}
+      <BoardImportDialog
+        request={boardImport}
+        onClose={() => setBoardImport(null)}
+        onOpenBoard={(id) => {
+          setBoardImport(null);
+          setSettingsOpen(false);
+          handleSelect({ id });
+        }}
+      />
       <MoveToModal isOpen={Boolean(moveTarget)} item={moveTarget} onClose={() => setMoveTarget(null)} />
       <TemplatePickerModal
         isOpen={templateParentId !== undefined}

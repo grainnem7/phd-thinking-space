@@ -8,7 +8,7 @@ import { useTouchFriendlySensors } from '../../lib/dndSensors';
 import {
   sortableKeyboardCoordinates,
 } from '@dnd-kit/sortable';
-import { Plus, MoreVertical, Pencil, Trash2 } from 'lucide-react';
+import { Plus, MoreVertical, Pencil, Trash2, FileUp, FileDown } from 'lucide-react';
 import { useBoards, applyTaskMove, columnTasks, isDoneColumn } from '../../hooks/useBoards';
 import Column from './Column';
 import { TaskCardOverlay } from './TaskCard';
@@ -18,6 +18,8 @@ import { useConfirm } from '../common/ConfirmDialog';
 import TagInput from '../tags/TagInput';
 import { useFirestore } from '../../hooks/useFirestore';
 import { useTagSuggestions } from '../../hooks/useTags';
+import { boardFileName, boardFileText } from '../../lib/boardFile';
+import { downloadBlob } from '../../lib/download';
 
 const EMPTY = [];
 
@@ -26,7 +28,7 @@ const logError = (action) => (err) => console.error(`Failed to ${action}:`, err)
 // Position signature of a task list: changes whenever the stored ordering does
 const orderSignature = (tasks) => tasks.map((t) => `${t.id}:${t.columnId}:${t.order}`).join('|');
 
-export default function KanbanBoard({ board, initialTaskId, onRename, onDelete }) {
+export default function KanbanBoard({ board, initialTaskId, onRename, onDelete, onUpdateFromFile }) {
   const confirm = useConfirm();
   const [modalState, setModalState] = useState({ isOpen: false, task: null, columnId: null });
   const [newColumnName, setNewColumnName] = useState('');
@@ -232,6 +234,11 @@ export default function KanbanBoard({ board, initialTaskId, onRename, onDelete }
     }
   };
 
+  // Writes nothing: hand-made columns and cards go out with their ids as keys
+  const handleExport = () => {
+    downloadBlob(new Blob([boardFileText(board)], { type: 'application/json' }), boardFileName(board));
+  };
+
   const sortedColumns = [...columns].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   return (
@@ -248,7 +255,7 @@ export default function KanbanBoard({ board, initialTaskId, onRename, onDelete }
             className="mt-1.5"
           />
         </div>
-        {(onRename || onDelete) && (
+        {board && (
           <Dropdown
             align="right"
             trigger={
@@ -268,6 +275,14 @@ export default function KanbanBoard({ board, initialTaskId, onRename, onDelete }
                     <Pencil size={14} /> Rename
                   </DropdownItem>
                 )}
+                {onUpdateFromFile && (
+                  <DropdownItem onClick={() => { close(); onUpdateFromFile(board); }}>
+                    <FileUp size={14} /> Update from a file…
+                  </DropdownItem>
+                )}
+                <DropdownItem onClick={() => { close(); handleExport(); }}>
+                  <FileDown size={14} /> Export as a file
+                </DropdownItem>
                 {onDelete && (
                   <DropdownItem
                     danger
