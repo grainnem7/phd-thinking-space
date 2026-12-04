@@ -7,7 +7,7 @@ Live site: https://thinking-space.web.app
 ## Features
 
 - **Notes** — rich-text editor (BlockNote) with paper citations, Word/PDF export and focus mode
-- **Boards** — Kanban boards with priorities, tags and due dates
+- **Boards** — Kanban boards with priorities, tags and due dates; import a board from a JSON board file, bring it up to date from a newer copy, and export it (format and merge rules: `docs/superpowers/specs/2026-12-04-board-file-import-design.md`)
 - **Reading list** — papers with status, collections, BibTeX/APA/MLA/Chicago/IEEE citations, PDF viewer with quote capture, and per-paper note tabs
 - **Calendar** — month view of your events, deadlines, task due dates and (optionally) Google Calendar, with a schedule and to-do list for each day
 - **Dashboard** — deadlines, today's schedule, to-dos, quick capture, focus timer and recent notes
@@ -32,6 +32,7 @@ Other scripts:
 
 ```bash
 npm run lint      # ESLint
+npm test          # pure-logic tests (Node's built-in test runner)
 npm run build     # production build to dist/
 npm run preview   # serve the production build locally
 ```
@@ -42,7 +43,7 @@ Everything a user owns lives under `users/{uid}/` in Firestore:
 
 | Collection | Contents |
 | --- | --- |
-| `sections` | Notes, boards and folders (a tree via `parentId`); boards embed `columns` and `tasks` |
+| `sections` | Notes, boards and folders (a tree via `parentId`); boards embed `columns` and `tasks`. Boards, columns and tasks that came from a board file carry its `importKey`; tasks also `importColumn` |
 | `papers`, `paperCollections` | Reading list |
 | `calendarItems` | Calendar events and per-day to-dos |
 | `deadlines`, `scheduleBlocks`, `dashboardTodos`, `quickCaptures` | Dashboard widgets |
